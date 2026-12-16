@@ -5,9 +5,12 @@
 Spoofy
 </h1>
 
-[![forthebadge](https://forthebadge.com/images/badges/made-with-python.svg)](https://www.python.org/)
-[![forthebadge](https://forthebadge.com/images/badges/contains-tasty-spaghetti-code.svg)](https://www.thewholesomedish.com/spaghetti/)
-[![forthebadge](https://forthebadge.com/images/badges/it-works-why.svg)](https://www.youtube.com/watch?v=kyti25ol438)
+
+## QUICK ONLINE CHECK
+
+Try [spoofy.cloud](https://spoofy.cloud/) for a quick check of one domain. Enter a domain to retrieve its public SPF and DMARC records and see a verdict based on Spoofy’s policy table. No installation is needed.
+
+The online checker is a streamlined port. Use the Python CLI below for bulk checks, DKIM enumeration, and the full set of Spoofy checks.
 
 ## WHAT
 
