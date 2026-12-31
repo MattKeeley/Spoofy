@@ -21,6 +21,7 @@ from spoofy.dkim import DKIM
 from spoofy.dmarc import DMARC, POLICIES, parse_tags, tree_walk_targets
 from spoofy.master_table import SPREADSHEET, load_spreadsheet
 from spoofy.master_table import TABLE as MASTER_TABLE
+from spoofy.mta_sts import MTASTS, TLSRPT
 from spoofy.resolver import DNSResult, Resolver, get_resolver, txt_to_str
 from spoofy.spf import SPF, parse_terms
 from spoofy.spoofing import lookup
@@ -477,6 +478,50 @@ class TestMasterTable(unittest.TestCase):
             result["SPOOFING_TYPE"],
             "Organizational domain spoofing possible for example.com.",
         )
+
+
+class TestMTASTSAndTLSRPT(unittest.TestCase):
+    def test_records_are_read(self):
+        dns = FakeResolver(
+            {
+                "_mta-sts.example.com": ["unrelated", "v=STSv1; id=20240101T000000"],
+                "_smtp._tls.example.com": ["v=TLSRPTv1; rua=mailto:tls@example.com"],
+            }
+        )
+        sts, rpt = MTASTS("example.com", dns), TLSRPT("example.com", dns)
+        self.assertEqual(
+            (sts.record, sts.id), ("v=STSv1; id=20240101T000000", "20240101T000000")
+        )
+        self.assertEqual(rpt.rua, "mailto:tls@example.com")
+
+    def test_missing_or_other_version_is_none(self):
+        dns = FakeResolver({"_mta-sts.example.com": ["v=STSv2; id=1"]})
+        for found in (MTASTS("example.com", dns), TLSRPT("example.com", dns)):
+            self.assertEqual(
+                (found.record, getattr(found, "id", None), getattr(found, "rua", None)),
+                (None, None, None),
+            )
+
+    def test_result_and_printer(self):
+        records = {
+            "_mta-sts.example.com": ["v=STSv1; id=abc"],
+            "_smtp._tls.example.com": ["v=TLSRPTv1; rua=mailto:t@example.com"],
+        }
+        result = run(records=records)
+        json.dumps(result)
+        self.assertEqual(
+            (result["MTA_STS_ID"], result["TLS_RPT_RUA"]),
+            ("abc", "mailto:t@example.com"),
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            report.printer(**result)
+        for line in [
+            "MTA-STS record: v=STSv1; id=abc",
+            "TLS reports will be sent to: mailto:t@example.com",
+        ]:
+            self.assertIn(line, out.getvalue())
+        self.assertIsNone(run()["MTA_STS_RECORD"])
 
 
 class TestCLI(unittest.TestCase):

@@ -76,7 +76,7 @@ DMARC_LINES = (
 
 
 def printer(**result):
-    """Prints the SPF, DMARC, DKIM, and BIMI results for one domain."""
+    """Prints the SPF, DMARC, DKIM, BIMI, MTA-STS, and TLS-RPT results for one domain."""
     get = result.get
     domain = get("DOMAIN")
 
@@ -148,6 +148,14 @@ def printer(**result):
         output_message("[*]", f"BIMI version: {get('BIMI_VERSION')}", "info")
         output_message("[*]", f"BIMI location: {get('BIMI_LOCATION')}", "info")
         output_message("[*]", f"BIMI authority: {get('BIMI_AUTHORITY')}", "info")
+
+    if get("MTA_STS_RECORD"):
+        output_message("[*]", f"MTA-STS record: {get('MTA_STS_RECORD')}", "info")
+    if get("TLS_RPT_RECORD"):
+        output_message("[*]", f"TLS-RPT record: {get('TLS_RPT_RECORD')}", "info")
+        output_message(
+            "[*]", f"TLS reports will be sent to: {get('TLS_RPT_RUA')}", "indifferent"
+        )
 
     for warning in get("WARNINGS") or []:
         output_message("[?]", warning, "warning")
