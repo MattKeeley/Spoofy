@@ -7,6 +7,7 @@ from .bimi import BIMI
 from .dkim import DKIM
 from .dmarc import DMARC
 from .domains import is_subdomain, normalize_domain
+from .mta_sts import MTASTS, TLSRPT
 from .resolver import get_resolver
 from .spf import SPF
 from .spoofing import MESSAGES, POSSIBLE, spoofability
@@ -18,6 +19,8 @@ def process_domain(domain, enable_dkim=False, dns_server=None, resolver=None):
     spf = SPF(domain, resolver)
     dmarc = DMARC(domain, resolver)
     bimi = BIMI(domain, resolver)
+    mta_sts = MTASTS(domain, resolver)
+    tls_rpt = TLSRPT(domain, resolver)
     dkim_record = DKIM(domain).dkim_record if enable_dkim else None
 
     warnings = spf.warnings + dmarc.warnings
@@ -58,6 +61,10 @@ def process_domain(domain, enable_dkim=False, dns_server=None, resolver=None):
         "BIMI_VERSION": bimi.version,
         "BIMI_LOCATION": bimi.location,
         "BIMI_AUTHORITY": bimi.authority,
+        "MTA_STS_RECORD": mta_sts.record,
+        "MTA_STS_ID": mta_sts.id,
+        "TLS_RPT_RECORD": tls_rpt.record,
+        "TLS_RPT_RUA": tls_rpt.rua,
         "WARNINGS": warnings,
         "SPOOFING_CODE": code,
         "SPOOFING_POSSIBLE": POSSIBLE.get(code),
